@@ -24,7 +24,7 @@ function Scene() {
   const { articles, reglages: r, ajouter } = useBoutique();
   const modeles = Object.entries(HAUTS).filter(([m]) => articles.some((a) => a.modele3d === m));
   const [modele, setModele] = useState(modeles[0]?.[0]), [choisi, setChoisi] = useState(null), [ajoute, setAjoute] = useState(false);
-  const duModele = articles.filter((a) => a.modele3d === modele), article = duModele.find((a) => a.id === choisi) || duModele[0];
+  const duModele = articles.filter((a) => a.modele3d === modele), article = duModele.find((a) => a.id === choisi) || duModele.find((a) => a.motif3d) || duModele[0];
   const e = useEssayage(article, r.guideTailles), stock = article?.tailles.find((t) => t.nom === e.taille)?.stock || 0;
   const video = useRef(null), c = useCouleurs(r.couleurs);
   useEffect(() => { if (video.current) video.current.playbackRate = 0.5; }, [r.fondAccueil]);

@@ -109,6 +109,13 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
     return g;
   }
 
+  // Un haut imprimé dans le dos : le mannequin se retourne quelques secondes pour le montrer, puis revient de face.
+  function montrerDos(premiere) {
+    if (calme) return;
+    clearTimeout(tour);
+    tour = setTimeout(() => { dos = Math.PI; reveiller(); tour = setTimeout(() => { dos = 0; reveiller(); }, 4800); }, premiere ? 1400 : 1900);
+  }
+
   const enleverAncien = () => { ancienCorps?.removeFromParent(); ancienCorps?.geometry.dispose(); ancienCorps = null; };
 
   /** resultat : sortie de l'atelier. styles : { haut: {cle, couleur, motif}, bas: {…} } */
@@ -134,6 +141,7 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
       if (ancien) {
         if (anime && neuf) { ancien.userData.rideau.sens.value = -1; partants.push(ancien); } else jeter(ancien);
       }
+      if (v.zone === 'haut' && neuf && styles.haut.motifDos) montrerDos(premiere);
       habits[v.zone] = poserHabit(v, styles[v.zone], anime && neuf);
       habits[v.zone].userData.cle = styles[v.zone].cle;
       if (anime && neuf && ancien) ancien.userData.suit = habits[v.zone];
@@ -143,7 +151,7 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
   }
 
   // ---------- mouvement ----------
-  let angle = -0.35, vitesse = 0, visee = 0, cadre = { ...(CADRAGES[cadrage] || CADRAGES.corps) }, but = CADRAGES[cadrage] || CADRAGES.corps, saisi = false, retenu = false, visible = true, image = 0, dernier = 0, taille = [0, 0];
+  let angle = -0.35, vitesse = 0, visee = 0, dos = 0, tour = 0, cadre = { ...(CADRAGES[cadrage] || CADRAGES.corps) }, but = CADRAGES[cadrage] || CADRAGES.corps, saisi = false, retenu = false, visible = true, image = 0, dernier = 0, taille = [0, 0];
   const v = new Vector3();
 
   function dimensionner() {
@@ -160,7 +168,7 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
     if (!saisi) {
       vitesse *= Math.exp(-dt * 1.6); // l'élan s'éteint lentement
       angle += vitesse * dt;
-      if (!retenu && Math.abs(vitesse) < 0.25) { const cible = Math.round(angle / (2 * Math.PI)) * 2 * Math.PI + visee + (calme ? 0 : Math.sin(t / 5200) * 0.16); angle += (cible - angle) * (1 - Math.exp(-dt * 1.1)); }
+      if (!retenu && Math.abs(vitesse) < 0.25) { const cible = Math.round((angle - dos) / (2 * Math.PI)) * 2 * Math.PI + dos + visee + (calme ? 0 : Math.sin(t / 5200) * 0.16); angle += (cible - angle) * (1 - Math.exp(-dt * 1.1)); }
     }
     pivot.rotation.y = angle;
     souffle.value = calme ? 0 : (0.5 - 0.5 * Math.cos(t / 1900)) * 0.13;
@@ -182,10 +190,10 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
       surPoints(points.map(({ nom, p }) => {
         v.copy(p).applyMatrix4(pivot.matrixWorld); const devant = v.z;
         v.project(camera);
-        return { nom, x: ((v.x + 1) / 2) * taille[0], y: ((1 - v.y) / 2) * taille[1], vu: devant > -0.5 };
+        return { nom, x: ((v.x + 1) / 2) * taille[0], y: ((1 - v.y) / 2) * taille[1], vu: devant > -0.5 && Math.cos(angle) > 0.35 };
       }));
     }
-    return bouge || Math.abs(vitesse) > 0.01 || Math.abs(but.hauteur - cadre.hauteur) > 0.02 || saisi || Math.abs(visee - (angle - Math.round(angle / (2 * Math.PI)) * 2 * Math.PI)) > 0.01;
+    return bouge || Math.abs(vitesse) > 0.01 || Math.abs(but.hauteur - cadre.hauteur) > 0.02 || saisi || Math.abs(visee - (angle - dos - Math.round((angle - dos) / (2 * Math.PI)) * 2 * Math.PI)) > 0.01;
   }
   function boucle(t) {
     image = 0;
@@ -206,6 +214,6 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
     cadrer: (nom) => { but = CADRAGES[nom] || CADRAGES.corps; reveiller(); },
     montrer: (oui) => { visible = oui; if (oui) reveiller(); },
     socle: (oui) => { socle.visible = anneau.visible = sol.visible = oui; }, peau: (oui) => { if (corps) corps.visible = oui; if (cheveux) cheveux.visible = oui; },
-    detruire: () => { cancelAnimationFrame(image); visible = false; [...Object.values(habits), ...partants].forEach(jeter); corps?.geometry.dispose(); cheveux?.traverse((m) => m.geometry?.dispose()); peau.dispose(); poil.dispose(); oeil.dispose(); rendu.dispose(); },
+    detruire: () => { clearTimeout(tour); cancelAnimationFrame(image); visible = false; [...Object.values(habits), ...partants].forEach(jeter); corps?.geometry.dispose(); cheveux?.traverse((m) => m.geometry?.dispose()); peau.dispose(); poil.dispose(); oeil.dispose(); rendu.dispose(); },
   };
 }
