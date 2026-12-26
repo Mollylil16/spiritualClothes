@@ -1,0 +1,11 @@
+node_modules
+dist
+donnees
+.env
+
+# Photos personnelles d'Eliman et outils de la tête 3D : jamais dans le dépôt public
+outils/eliman/
+public/images/visage.jpeg
+public/images/eliman.jpeg
+# Vidéo d'origine avec le son (le site utilise univers.mp4, sans son)
+public/images/WhatsApp Video *.mp4
