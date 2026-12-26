@@ -77,16 +77,17 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
   let cheveux = null;
   let corps = null, ancienCorps = null, habits = {}, partants = [], points = [], ouverture = 0, jeton = 0;
 
-  function poserHabit(v, { couleur, motif }, anime) {
+  function poserHabit(v, { couleur, motif, motifDos }, anime) {
     const g = new Group(), rideau = { y: { value: anime ? 18 : -9 }, sens: { value: 1 } };
     const base = { color: new Color(couleur), roughness: 0.92, sheen: 0.55, sheenRoughness: 0.55, sheenColor: new Color(couleur).lerp(new Color('#fff'), 0.5), side: DoubleSide };
     const mat = animer(new MeshPhysicalMaterial(base), rideau), bord = animer(new MeshPhysicalMaterial({ ...base, color: new Color(couleur).multiplyScalar(0.93) }), rideau);
     const ajouter = (geo, m) => { const o = new Mesh(geo, m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
     ajouter(geometrie(v), mat);
     for (const b of v.bords) ajouter(geometrie(b), bord);
-    if (motif && v.zone === 'haut') {
+    // Un visuel imprimé : devant (uv) ou dans le dos (uvDos).
+    const imprimer = (motif, uv) => {
       const t = [];
-      for (let i = 0; i < v.tri.length; i += 3) if ([0, 1, 2].every((k) => { const u = v.uv[v.tri[i + k] * 2], w = v.uv[v.tri[i + k] * 2 + 1]; return u > -0.1 && u < 1.1 && w > -0.1 && w < 1.1; })) t.push(v.tri[i], v.tri[i + 1], v.tri[i + 2]);
+      for (let i = 0; i < v.tri.length; i += 3) if ([0, 1, 2].every((k) => { const u = uv[v.tri[i + k] * 2], w = uv[v.tri[i + k] * 2 + 1]; return u > -0.1 && u < 1.1 && w > -0.1 && w < 1.1; })) t.push(v.tri[i], v.tri[i + 1], v.tri[i + 2]);
       const img = new Image(), moi = jeton;
       img.onload = () => {
         if (moi !== jeton || !g.parent) return;
@@ -95,9 +96,13 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
         c.getContext('2d').drawImage(img, (1024 - l) / 2, (1024 - h) / 2, l, h);
         const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.anisotropy = 4;
         const m = animer(new MeshPhysicalMaterial({ map, transparent: true, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), rideau);
-        const o = new Mesh(geometrie({ ...v, tri: Uint32Array.from(t) }), m); o.receiveShadow = true; g.add(o); reveiller();
+        const o = new Mesh(geometrie({ ...v, uv, tri: Uint32Array.from(t) }), m); o.receiveShadow = true; g.add(o); reveiller();
       };
       img.src = motif;
+    };
+    if (v.zone === 'haut') {
+      if (motif) imprimer(motif, v.uv);
+      if (motifDos && v.uvDos) imprimer(motifDos, v.uvDos);
     }
     g.userData = { rideau, haut: v.zone === 'haut' ? 17 : 10.5, bas: v.zone === 'haut' ? 7 : 0, debut: anime ? performance.now() : 0 };
     pivot.add(g);

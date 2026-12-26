@@ -10,7 +10,7 @@ export const entier = (v, min = 0, max = 1e8) => { const n = Math.round(Number(v
 const parmi = (v, liste, defaut) => (liste.includes(v) ? v : defaut);
 const hex = (v, defaut) => (/^#[0-9a-f]{6}$/i.test(v) ? v : defaut);
 const date = (v) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v) && !Number.isNaN(Date.parse(`${v}Z`)) ? v : '');
-export const media = (v) => (/^\/(media|images)\/[\w-]+(\.[\w-]+)*\.(jpe?g|png|webp|mp4|webm)$/i.test(v) ? v : '');
+export const media = (v) => (/^\/(media|images)\/([\w-]+\/)?[\w-]+(\.[\w-]+)*\.(jpe?g|png|webp|mp4|webm)$/i.test(v) ? v : '');
 const lien = (v) => { const t = texte(v, 300); return /^\/(?![/\\])/.test(t) || /^https:\/\/[^\s"'<>]+$/i.test(t) ? t : ''; };
 const liste = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 // La marque ne vend que des hauts : un article ne peut prendre qu'une forme portée en haut du corps.
@@ -39,7 +39,7 @@ export const FICHES = {
       categorie: parmi(x.categorie, base.categories, base.categories[0] || ''), modele3d: parmi(x.modele3d, FORMES, ''), coupe: parmi(x.coupe, Object.keys(COUPES), 'droite'),
       tailles: tailles.length ? tailles : [{ nom: 'Unique', stock: 0 }],
       couleurs: liste(x.couleurs, 12).map((c) => ({ nom: texte(c?.nom, 30), hex: hex(c?.hex, '#E6D7BC') })).filter((c) => c.nom),
-      photos: liste(x.photos, 8).map(media).filter(Boolean), motif3d: media(x.motif3d), vedette: !!x.vedette, visible: !!x.visible,
+      photos: liste(x.photos, 8).map(media).filter(Boolean), motif3d: media(x.motif3d), motif3dDos: media(x.motif3dDos), vedette: !!x.vedette, visible: !!x.visible,
     };
   },
   clients: (x) => ({ nom: exige(x.nom, 'Donne le nom du client.', 80), telephone: telephone(x.telephone), email: email(x.email), ville: texte(x.ville, 60), adresse: texte(x.adresse, 300), note: texte(x.note, 1000) }),

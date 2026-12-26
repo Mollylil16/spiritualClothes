@@ -51,7 +51,7 @@ export default function Mannequin({ sexe, carrure, haut, bas, cadrage = 'corps',
       if (data.id !== numero.current) return; // une demande plus récente est partie
       setOccupe(false);
       if (data.erreur) { setEtat('erreur'); return; }
-      const style = (v) => ({ cle: JSON.stringify([v, sexe, carrure]), couleur: v.couleur, motif: v.motif });
+      const style = (v) => ({ cle: JSON.stringify([v, sexe, carrure]), couleur: v.couleur, motif: v.motif, motifDos: v.motifDos });
       scene.current?.habiller(data.resultat, { haut: style(haut), bas: style(bas) });
       mesures.current?.(data.resultat.mesures);
       setEtat('pret');

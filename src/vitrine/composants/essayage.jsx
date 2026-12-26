@@ -23,7 +23,7 @@ export function useEssayage(article, guide) {
   const mesure = article ? mesurer(article, taille, guide) : null, avis = mesure ? verdict(mesure, corps) : null;
   const tenue = useMemo(() => {
     const t = { ...NEUTRE };
-    if (mesure) t[mesure.zone] = { type: article.modele3d, couleur: couleur?.hex || '#E6D7BC', motif: article.motif3d || '', aisance: avis.cm, longueur: mesure.longueur };
+    if (mesure) t[mesure.zone] = { type: article.modele3d, couleur: couleur?.hex || '#E6D7BC', motif: article.motif3d || '', motifDos: article.motif3dDos || '', aisance: avis.cm, longueur: mesure.longueur };
     return t;
   }, [article?.id, taille, couleur?.hex, avis?.cm, mesure?.longueur]); // eslint-disable-line
   return {

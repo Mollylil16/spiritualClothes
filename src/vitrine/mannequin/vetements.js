@@ -359,12 +359,14 @@ export function coudre(donnees, forme, type, { aisance = 10, longueur = 0 } = {}
   N = normales(P, tri, n);
 
   // Place du visuel sur la poitrine : 0 à 1 de gauche à droite et de bas en haut.
-  const uv = new Float32Array(n * 2), cy = hautY - 1.55 * e, cote2 = 2.9 * e;
+  // Dans le dos : plus grand, plus bas, et retourné pour se lire de derrière.
+  const uv = new Float32Array(n * 2), uvDos = new Float32Array(n * 2), cy = hautY - 1.55 * e, cote2 = 2.9 * e, cyDos = hautY - 2.2 * e, coteDos = 3.8 * e;
   for (let i = 0; i < n; i++) {
-    const devant = N[i * 3 + 2] > 0.15 && src(i, 6) < 0.3;
+    const manche = src(i, 6) >= 0.3, devant = N[i * 3 + 2] > 0.15 && !manche, dos = N[i * 3 + 2] < -0.15 && !manche;
     uv[i * 2] = devant ? P[i * 3] / cote2 + 0.5 : -9; uv[i * 2 + 1] = devant ? (P[i * 3 + 1] - cy) / cote2 + 0.5 : -9;
+    uvDos[i * 2] = dos ? -P[i * 3] / coteDos + 0.5 : -9; uvDos[i * 2 + 1] = dos ? (P[i * 3 + 1] - cyDos) / coteDos + 0.5 : -9;
   }
-  return { positions: P, normales: N, tri, uv, bords: contours.filter((c) => c.nom !== 'ceinture').map((c) => ourlet(c, P, N, patron, e)) };
+  return { positions: P, normales: N, tri, uv, uvDos, bords: contours.filter((c) => c.nom !== 'ceinture').map((c) => ourlet(c, P, N, patron, e)) };
 }
 
 // Le bord cousu : un petit tube aplati le long de chaque ouverture (et la capuche baissée du hoodie).
