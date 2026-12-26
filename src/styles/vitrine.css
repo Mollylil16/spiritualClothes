@@ -139,8 +139,8 @@ a:hover .logo { transform: rotate(45deg); }
 .recu { padding: 22px 24px; border-radius: 26px; display: grid; gap: 10px; } .recu p { display: flex; justify-content: space-between; gap: 16px; } .recu b { white-space: nowrap; } .recu .total { border-block: 1px solid var(--trait-fort); padding: 10px 0; }
 .infos section { margin-bottom: 48px; scroll-margin: 130px; display: grid; gap: 14px; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 11px 10px 11px 0; border-bottom: 1px solid var(--trait); } th { font-weight: 600; } .infos td:last-child, .infos thead th:last-child { text-align: right; padding-right: 0; }
 
-/* ───── Identité : le soleil en filigrane derrière le mannequin (un seul tour, lent) ───── */
-.scene .mannequin::before { content: ''; position: absolute; left: 50%; top: 4%; width: min(78%, 560px); aspect-ratio: 1; translate: -50% 0; z-index: -1; pointer-events: none; opacity: .16; background: var(--accent); -webkit-mask: url(/images/soleil.svg) center / contain no-repeat; mask: url(/images/soleil.svg) center / contain no-repeat; animation: soleil 90s var(--lent) 1 both; }
+/* ───── Identité : le logo (soleil et cauri) en filigrane derrière le mannequin (un seul tour, lent) ───── */
+.scene .mannequin::before { content: ''; position: absolute; left: 50%; top: 21%; width: min(78%, 560px); aspect-ratio: 1; translate: -50% -50%; /* le cauri du logo derrière la tête, comme une auréole */ z-index: -1; pointer-events: none; opacity: .3; background: var(--accent); -webkit-mask: url(/images/logo.png) center / contain no-repeat; mask: url(/images/logo.png) center / contain no-repeat; animation: soleil 90s var(--lent) 1 both; }
 @keyframes soleil { from { rotate: -360deg; } to { rotate: 0deg; } }
 
 /* Petit téléphone : les étiquettes posées sur le corps débordent de l'écran ; la cabine juste en dessous offre le même choix. */
