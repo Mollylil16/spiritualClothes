@@ -18,7 +18,7 @@ import { voler } from '../composants/voler.js';
 import Mannequin from '../mannequin/Mannequin.jsx';
 
 // Côté de l'étiquette pour chaque bouton posé sur le mannequin (hauts uniquement).
-const COTES = { poitrine: 'd', epaule: 'g', bras: 'd' };
+const COTES = { poitrine: 'd', epaule: 'g', bras: 'g' }; // bras à gauche : sinon « Longsleeves » chevauche « T-shirts »
 
 function Scene() {
   const { articles, reglages: r, ajouter } = useBoutique();

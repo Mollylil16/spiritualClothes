@@ -12,6 +12,7 @@ import Commander from './vitrine/pages/Commander.jsx';
 import Suivi from './vitrine/pages/Suivi.jsx';
 import Infos from './vitrine/pages/Infos.jsx';
 import Introuvable from './vitrine/pages/Introuvable.jsx';
+import { BASE, DEMO } from './lib/chemin.js';
 
 const Dashboard = lazy(() => import('./dashboard/Dashboard.jsx'));
 
@@ -28,7 +29,8 @@ const routes = createBrowserRouter([
       { path: '*', element: <Introuvable /> },
     ],
   },
-  { path: '/dashboard/*', element: <Suspense fallback={<p className="attente">Un instant…</p>}><Dashboard /></Suspense> },
-]);
+  // Pas de dashboard sur le site de présentation : il n'y a pas de serveur derrière.
+  ...(DEMO ? [] : [{ path: '/dashboard/*', element: <Suspense fallback={<p className="attente">Un instant…</p>}><Dashboard /></Suspense> }]),
+], { basename: BASE.replace(/\/$/, '') || '/' });
 
 createRoot(document.getElementById('racine')).render(<StrictMode><RouterProvider router={routes} /></StrictMode>);

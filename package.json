@@ -10,7 +10,8 @@
     "dev": "node serveur/index.js --dev",
     "build": "vite build",
     "start": "node serveur/index.js",
-    "mot-de-passe": "node serveur/mot-de-passe.js"
+    "mot-de-passe": "node serveur/mot-de-passe.js",
+    "demo": "node outils/demo/exporter.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1,3 +1,4 @@
+import { R } from '../../lib/chemin.js';
 // L'univers de la marque : le lookbook vidéo (sans son) en plein écran sur téléphone,
 // dans un cadre vertical sur ordinateur. La vidéo ne se charge et ne joue que lorsqu'elle est à l'écran.
 import { useEffect, useRef, useState } from 'react';
@@ -22,11 +23,11 @@ export default function Univers({ nom, ligne }) {
   }, [lire]);
   return (
     <section ref={boite} className="univers" aria-labelledby="univers-titre">
-      <img className="univers-flou" src="/images/univers-flou.webp" alt="" loading="lazy" />
+      <img className="univers-flou" src={R('/images/univers-flou.webp')} alt="" loading="lazy" />
       <div className="univers-cadre">
         {lire
-          ? <video ref={video} src="/images/univers.mp4" poster="/images/univers-affiche.webp" muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback aria-hidden="true" tabIndex={-1} />
-          : <img src="/images/univers-affiche.webp" alt="" loading="lazy" />}
+          ? <video ref={video} src={R('/images/univers.mp4')} poster={R('/images/univers-affiche.webp')} muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback aria-hidden="true" tabIndex={-1} />
+          : <img src={R('/images/univers-affiche.webp')} alt="" loading="lazy" />}
       </div>
       <div className="univers-texte">
         <h2 id="univers-titre"><NomMarque nom={nom} /></h2>

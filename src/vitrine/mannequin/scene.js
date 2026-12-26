@@ -15,7 +15,7 @@ export const CADRAGES = { corps: { y: 9.0, hauteur: 20.4 }, haut: { y: 12.4, hau
 const POINTS = {
   poitrine: (a) => [a.epaule[0] * 0.42, a.epaule[1] - 1.5, 1.6],
   epaule: (a) => [-a.epaule[0] * 1.12, a.epaule[1] + 0.35, 0.3],
-  bras: (a) => [a.coude[0] + 0.35, a.coude[1] + 0.1, 0.5],
+  bras: (a) => [-a.coude[0] - 0.35, a.coude[1] + 0.1, 0.5], // bras gauche, du côté de son étiquette
 };
 
 export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, calme = false, pixels } = {}) {

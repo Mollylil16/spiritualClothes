@@ -63,6 +63,14 @@ Pas prêt pour vendre en ligne tant que ce n'est pas fait :
 
 Mot de passe haché (scrypt), session de 14 jours, essais limités, demandes venant d'un autre site refusées. Il y a **un seul compte**, sans double vérification. Choisis une longue phrase et ne la partage pas. Mot de passe oublié : arrête le site, puis `npm run mot-de-passe`.
 
+## Site de présentation (GitHub Pages)
+
+Pour montrer la boutique sans serveur : `npm start` dans un terminal, puis `npm run demo` dans un autre. Le dossier `docs/` contient alors la vitrine avec le catalogue du moment (articles, prix, photos, zones de livraison), servie à l'adresse https://mollylil16.github.io/spiritualClothes/ une fois poussée sur GitHub (Pages : branche `main`, dossier `/docs`).
+
+- Pas de dashboard ni de codes promo. Les prix sont calculés comme sur le vrai site.
+- Une commande reste dans le navigateur du client ; la page de suivi lui propose de l'envoyer sur WhatsApp (il faut le numéro dans Réglages, avant l'export).
+- Après chaque changement dans le dashboard (prix, photos, stock), refaire `npm run demo` puis pousser `docs/`.
+
 ## Mettre en ligne
 
 Il faut un serveur qui tourne en continu et garde ses fichiers (un VPS). Un hébergement de pages statiques ne suffit pas, à cause des commandes et des photos.

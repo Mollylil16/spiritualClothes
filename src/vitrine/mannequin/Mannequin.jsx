@@ -1,3 +1,4 @@
+import { R } from '../../lib/chemin.js';
 // Le mannequin 3D dans la page : souris, doigt, clavier et boutons posés sur le corps.
 // La 3D (three.js) se charge après le reste de la page, une image fixe tient la place en attendant.
 import { useEffect, useRef, useState } from 'react';
@@ -57,7 +58,7 @@ export default function Mannequin({ sexe, carrure, haut, bas, cadrage = 'corps',
     };
     w.onerror = () => setEtat('erreur');
     const v = ({ type, aisance, longueur }) => ({ type, aisance, longueur });
-    w.postMessage({ id, url: '/3d/mannequin.bin', demande: { sexe, carrure, vetements: [v(haut), v(bas)] } });
+    w.postMessage({ id, url: R('/3d/mannequin.bin'), demande: { sexe, carrure, vetements: [v(haut), v(bas)] } });
   }, [pretAHabiller, cle]); // eslint-disable-line
 
   useEffect(() => { scene.current?.cadrer(cadrage); }, [cadrage, etat]);
@@ -81,7 +82,7 @@ export default function Mannequin({ sexe, carrure, haut, bas, cadrage = 'corps',
   const vivant = etat === 'pret';
   return (
     <div ref={boite} className={`mannequin ${vivant ? 'pret' : ''} ${occupe && vivant ? 'occupe' : ''}`}>
-      <img className="mannequin-image" src="/images/mannequin.webp" alt="" width="780" height="1230" />
+      <img className="mannequin-image" src={R('/images/mannequin.webp')} alt="" width="780" height="1230" />
       <canvas ref={toile} tabIndex={vivant ? 0 : -1} role="img" aria-label="Mannequin 3D. Flèches gauche et droite pour le faire tourner." onPointerDown={saisir} onPointerMove={glisser} onPointerUp={lacher} onPointerCancel={lacher} onKeyDown={touches} />
       {vivant && boutons.map((b) => (
         <button key={b.modele} type="button" ref={(n) => { refs.current[b.point] = n; }} className={`point point-${b.cote} verre`} aria-pressed={actif === b.modele}

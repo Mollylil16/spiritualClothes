@@ -181,7 +181,7 @@ a:hover .logo { transform: rotate(45deg); }
 /* ───── Le nom avec le logo (soleil et cauri) à la place du « o » de Clothes ───── */
 /* Les rayons tiennent dans la hauteur des capitales ; le cercle central tombe sur la hauteur d'x. */
 .cauri-lettre { display: inline-block; width: 1.1em; height: 1.1em; margin-inline: -.05em; vertical-align: -.28em; background: currentColor; -webkit-mask: url(/images/logo.png) center / contain no-repeat; mask: url(/images/logo.png) center / contain no-repeat; }
-.logo-lettres { white-space: nowrap; } .logo-lettres .cauri-lettre { width: 1.2em; height: 1.2em; vertical-align: -.33em; margin-inline: -.04em; } /* petite taille : un peu plus grand pour rester lisible comme un soleil */
+.logo-lettres { white-space: nowrap; } .logo-lettres .cauri-lettre { width: 1.8em; height: 1.8em; vertical-align: -.62em; margin-inline: -.3em; } /* petite taille : un peu plus grand pour rester lisible comme un soleil */
 .souffle { align-items: baseline; } .souffle .souffle-cauri { transform-origin: 50% 70%; }
 @media (hover: hover) { .souffle:hover > .souffle-cauri { animation-name: souffle-cauri; } }
 @keyframes souffle-cauri { 0%, 100% { transform: scaleX(1); } 30% { transform: scaleX(1.05); } 70% { transform: scaleX(.95); } }
