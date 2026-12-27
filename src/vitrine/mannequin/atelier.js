@@ -19,13 +19,29 @@ export function preparer(tampon) {
       normes = normales(positions, tri);
       cheveux = coiffer(eliman, positions, normes, tri, { tete: forme.articulations.tete, echelle: forme.echelle });
     } else normes = normales(positions, tri);
+    let visibles = peauVisible(donnees, tri, vetements.map((v) => v.type)), nTete = 0;
+    // Homme : les triangles de la tête MakeHuman sont rangés à la fin. La scène les masque
+    // quand la tête 3D d'Eliman est chargée (et les garde si elle ne se charge pas).
+    if (sexe === 'homme') [visibles, nTete] = rangerTete(visibles, positions, forme);
     return {
       sexe, cheveux,
-      corps: { positions, normales: normes, tri: peauVisible(donnees, tri, vetements.map((v) => v.type)) },
+      corps: { positions, normales: normes, tri: visibles, nTete },
       vetements: vetements.map((v) => ({ zone: PATRONS[v.type].zone, ...coudre(donnees, forme, v.type, v) })),
       articulations: forme.articulations, mesures: forme.mesures, echelle: forme.echelle,
     };
   };
+}
+
+// Au-dessus de cette ligne (juste sous le menton, nuque un peu plus bas), la tête d'Eliman remplace celle du mannequin.
+export const COUPE_TETE = { avant: 0.22, arriere: 0.55 }; // en unités au-dessus de l'articulation du cou, × échelle
+function rangerTete(tri, p, { articulations: { cou }, echelle }) {
+  const garde = [], tete = [];
+  const dessus = (i) => {
+    const z = p[i * 3 + 2], t = Math.min(1, Math.max(0, (z - cou[2] + 0.4) / 1.0)); // 0 derrière, 1 devant
+    return p[i * 3 + 1] > cou[1] + (COUPE_TETE.arriere + (COUPE_TETE.avant - COUPE_TETE.arriere) * t) * echelle;
+  };
+  for (let i = 0; i < tri.length; i += 3) (dessus(tri[i]) && dessus(tri[i + 1]) && dessus(tri[i + 2]) ? tete : garde).push(tri[i], tri[i + 1], tri[i + 2]);
+  return [Uint32Array.from([...garde, ...tete]), tete.length / 3];
 }
 
 if (typeof WorkerGlobalScope !== 'undefined') {
