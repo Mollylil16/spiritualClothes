@@ -95,6 +95,7 @@ ton-domaine {
 - `scene.js` : lumières, couleurs, rotation, respiration, habit qui descend au ralenti.
 - `vetements.js` : les patrons (longueur, manches, col). Une ligne dans `PATRONS` donne un nouvel habit.
 - `corps.js` : les carrures S à XXL, homme et femme.
+- `public/3d/tete-eliman.glb` (branche `tete-eliman`) : la tête d'Eliman posée sur le mannequin homme, reconstruite en local d'une photo (TripoSR + photo projetée de face). Réglages : `TETE` dans `scene.js` (échelle, décalage), `COUPE_TETE` dans `atelier.js` (où la tête du mannequin s'arrête). Si le fichier ne se charge pas, la tête neutre reste. Scripts de fabrication : `outils/eliman/scripts/` (dossier privé, non versionné).
 - `public/3d/mannequin.bin` : le corps. `outils/mannequin/generer.py` le refabrique, inutile sauf pour changer la pose.
 
 L'essayage compare le tour du vêtement (guide des tailles) au tour du mannequin. C'est une idée de la coupe, pas une garantie, et le site le dit au client. **Il ne vaut que si le guide contient les vraies mesures.**

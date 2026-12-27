@@ -4,8 +4,14 @@ import {
   MeshPhysicalMaterial, ShadowMaterial, CircleGeometry, TorusGeometry, CylinderGeometry, MeshStandardMaterial, Color, Vector3, PCFShadowMap,
   ACESFilmicToneMapping, CanvasTexture, SRGBColorSpace, DoubleSide,
 } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { R } from '../../lib/chemin.js';
 
-const PEAU = '#4A2D1F', PEAU_HOMME = '#4B2A1A'; // l'homme : brun foncé chaud, comme Eliman
+const PEAU = '#4A2D1F', PEAU_HOMME = '#45261A'; // l'homme : brun foncé chaud, comme Eliman
+// Tête 3D d'Eliman (reconstruite d'une photo, outils/eliman/) posée sur le mannequin homme.
+// Repère du fichier : origine au bout du nez, 1 = taille de la tête TripoSR ; TETE donne l'échelle et le décalage
+// par rapport à l'articulation « tete » du corps (unités du corps, multipliées par l'échelle de la carrure).
+export const TETE = { url: '/3d/tete-eliman.glb', echelle: 3.07, decalage: [0, 0, -0.04], eclat: 0 };
 const REVEAL = 1500; // durée, en ms, du vêtement qui descend au ralenti
 const doux = (t) => 1 - (1 - t) ** 3;
 
@@ -74,7 +80,30 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
   // Vanilles et barbe du mannequin homme (eliman.js) : noir mat, un seul objet.
   const poil = new MeshStandardMaterial({ color: '#100C0A', roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const oeil = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  let cheveux = null;
+  let cheveux = null, tete = null, modeleTete = null, derniere = null;
+  const chargeTete = new GLTFLoader().loadAsync(R(TETE.url)).then((g) => {
+    g.scene.traverse((m) => {
+      if (!m.isMesh) return;
+      const map = m.material.map;
+      m.material.dispose();
+      // La photo porte déjà sa lumière : un matériau mat, un peu lumineux, évite de doubler les ombres.
+      m.material = new MeshStandardMaterial({ map, roughness: 0.62, metalness: 0, emissiveMap: map, emissive: new Color('#fff'), emissiveIntensity: TETE.eclat });
+      m.castShadow = m.receiveShadow = true;
+    });
+    modeleTete = g.scene;
+    if (derniere) poserTete(derniere);
+  }).catch(() => { modeleTete = null; });
+  function poserTete(resultat) {
+    tete?.removeFromParent(); tete = null;
+    if (!corps || resultat.sexe !== 'homme' || !modeleTete || !resultat.corps.nTete) return;
+    const e = resultat.echelle, a = resultat.articulations.tete;
+    corps.geometry.setDrawRange(0, resultat.corps.tri.length - resultat.corps.nTete * 3);
+    tete = modeleTete.clone();
+    tete.scale.setScalar(TETE.echelle * e);
+    tete.position.set(a[0] + TETE.decalage[0] * e, a[1] + TETE.decalage[1] * e, a[2] + TETE.decalage[2] * e);
+    tete.visible = corps.visible;
+    pivot.add(tete); reveiller();
+  }
   let corps = null, ancienCorps = null, habits = {}, partants = [], points = [], ouverture = 0, jeton = 0;
 
   function poserHabit(v, { couleur, motif, motifDos }, anime) {
@@ -126,9 +155,12 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
     enleverAncien();
     if (corps) { ancienCorps = corps; if (!anime) enleverAncien(); }
     peau.color.set(resultat.sexe === 'homme' ? PEAU_HOMME : PEAU);
+    // Homme : même rendu mat que la tête d'Eliman, pour que le cou et le visage se raccordent.
+    peau.clearcoat = resultat.sexe === 'homme' ? 0 : 0.22; peau.roughness = resultat.sexe === 'homme' ? 0.62 : 0.46;
     corps = new Mesh(geometrie(resultat.corps), peau);
     corps.castShadow = corps.receiveShadow = true;
     pivot.add(corps);
+    derniere = resultat; poserTete(resultat);
     if (cheveux) { cheveux.removeFromParent(); cheveux.traverse((m) => m.geometry?.dispose()); cheveux = null; }
     if (resultat.cheveux) {
       cheveux = new Mesh(geometrie(resultat.cheveux), poil); cheveux.castShadow = cheveux.receiveShadow = true;
@@ -213,7 +245,7 @@ export function creerScene(canvas, { cadrage = 'corps', contexte, surPoints, cal
     placer: (a) => { angle = a; visee = a; },
     cadrer: (nom) => { but = CADRAGES[nom] || CADRAGES.corps; reveiller(); },
     montrer: (oui) => { visible = oui; if (oui) reveiller(); },
-    socle: (oui) => { socle.visible = anneau.visible = sol.visible = oui; }, peau: (oui) => { if (corps) corps.visible = oui; if (cheveux) cheveux.visible = oui; },
-    detruire: () => { clearTimeout(tour); cancelAnimationFrame(image); visible = false; [...Object.values(habits), ...partants].forEach(jeter); corps?.geometry.dispose(); cheveux?.traverse((m) => m.geometry?.dispose()); peau.dispose(); poil.dispose(); oeil.dispose(); rendu.dispose(); },
+    socle: (oui) => { socle.visible = anneau.visible = sol.visible = oui; }, peau: (oui) => { if (corps) corps.visible = oui; if (cheveux) cheveux.visible = oui; if (tete) tete.visible = oui; },
+    detruire: () => { clearTimeout(tour); cancelAnimationFrame(image); visible = false; chargeTete.then(() => modeleTete?.traverse((m) => { m.geometry?.dispose(); m.material?.map?.dispose(); m.material?.dispose(); })); [...Object.values(habits), ...partants].forEach(jeter); corps?.geometry.dispose(); cheveux?.traverse((m) => m.geometry?.dispose()); peau.dispose(); poil.dispose(); oeil.dispose(); rendu.dispose(); },
   };
 }
